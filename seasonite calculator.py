@@ -59,8 +59,8 @@ class actions:
     def act_limit(self):
         return self.acts < 8
 
-    def add_child(self, child, dist):
-        self.act_to_children[child.act][dist + act_to_offset[child.act]] = child
+    def add_child(self, child, distance):
+        self.act_to_children[child.act][distance + act_to_offset[child.act]] = child
 
     def add_wins(self, winner, wins):
         wins_list = self.act_to_wins[winner.act]
@@ -168,11 +168,11 @@ def simulate(past_act):
         if act == stabilise and not past_act.stabilise_limit():
             continue
 
-        for dist in act:
-            new_act = actions(past_act, act, dist)
+        for distance in act:
+            new_act = actions(past_act, act, distance)
 
             if new_act.act_limit():
-                past_act.add_child(new_act, dist)
+                past_act.add_child(new_act, distance)
 
             wins = simulate(new_act)
 
@@ -186,7 +186,7 @@ def simulate(past_act):
 
 simulate(start := actions())
 
-with open("seasonite cache.py", "w") as f:
+with open("seasonite cache.py", "w", encoding="utf-8") as f:
     f.write("\n".join(map(str, state_cache.items())))
     f.close()
 
@@ -204,7 +204,8 @@ else:
     print(f"Choice: {range_to_act_name[choice]}\n")
 
 while True:
-    if (dist := int(input(f"How far did you move? (from {choice[0]} to {choice[-1]})\n"))) not in choice:
+    if (dist := int(input(
+        f"How far did you move? (from {choice[0]} to {choice[-1]})\n"))) not in choice:
         print("not possible")
         continue
 
@@ -222,5 +223,6 @@ while True:
         choice = start.best_choice()[0]
         print(f"Best Choice: {range_to_act_name[choice]}\n")
     else:
-        choice = choices[int(input("Which choice from knock hard, refine, or add stabiliser? (1, 2, 3)\n")) - 1]
+        choice = choices[int(input(
+            "Which choice from knock hard, refine, or add stabiliser? (1, 2, 3)\n")) - 1]
         print(f"Choice: {range_to_act_name[choice]}\n")
