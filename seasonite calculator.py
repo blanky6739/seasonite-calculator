@@ -31,6 +31,11 @@ class actions:
             self.stabilises = parent.stabilises + (act_added == stabilise)
             self.parent = parent
 
+            if self.acts > 5: # if 6 set to 1, if 7 set to 2, if 8 set to 3
+                self.refines = max(self.refines, self.acts - 5)
+                self.stabilises = max(self.stabilises, self.acts - 5)
+
+
         self.knock_hard = [0, 0, 0, 0]
         self.refine = [0, 0, 0, 0]
         self.stabilise = [0, 0, 0, 0]
@@ -150,9 +155,9 @@ def simulate(past_act):
 simulate(start := actions())
 
 with open("seasonite cache.py", "w", encoding="utf-8") as f:
-    f.write("cache = {")
+    f.write("cache = {\n")
     f.write("\n".join(map(lambda x: f"    {x[0]}: {x[1]},", state_cache.items())))
-    f.write("}")
+    f.write("\n}\n")
     f.close()
 
 auto_best = int(input("\n".join((
