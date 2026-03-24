@@ -31,9 +31,9 @@ class actions:
             self.stabilises = parent.stabilises + (act_added == stabilise)
             self.parent = parent
 
-        self.knock_hard = [0, 0]
-        self.refine = [0, 0]
-        self.stabilise = [0, 0]
+        self.knock_hard = [0, 0, 0, 0]
+        self.refine = [0, 0, 0, 0]
+        self.stabilise = [0, 0, 0, 0]
 
         self.knock_hard_children = [None] * 4
         self.refine_children = [None] * 6
@@ -66,10 +66,13 @@ class actions:
         wins_list = self.act_to_wins[winner.act]
         wins_list[0] += wins[0]
         wins_list[1] += wins[1]
+        wins_list[2] += wins[2]
+        wins_list[3] += wins[3]
 
-    def best_choice(self):
-        win_percentages = [win_chance(act) for act in
+    def best_choice(self, outcome: str = "high super epic"):
+        win_percentages = [win_chance(act, outcome) for act in
                            (self.knock_hard, self.refine, self.stabilise)]
+
         return max(zip(choices, win_percentages), key=lambda x: x[1])
 
     def __str__(self):
@@ -82,8 +85,19 @@ class actions:
 def div(a, b):
     return 0 if b == 0 else a/b
 
-def win_chance(wins):
-    return 0 if not sum(wins) else wins[1]/sum(wins)
+def win_chance(wins, outcome = "high super epic"):
+    if isinstance(outcome, str):
+        match outcome:
+            case "high super epic":
+                outcome = 1
+            case "top super epic":
+                outcome = 2
+            case "epic":
+                outcome = 3
+            case _:
+                return 0
+
+    return 0 if not sum(wins) else wins[outcome]/sum(wins)
 
 def simulate(past_act):
     state_key = (past_act.acts, past_act.distance, past_act.refines, past_act.stabilises)
@@ -96,12 +110,20 @@ def simulate(past_act):
         return past_act.act_to_wins[past_act.best_choice()[0]]
 
     if not past_act.distance_limit():
-        return [1, 0]
+        return [1, 0, 0, 0]
 
     if not past_act.act_limit():
-        if past_act.distance == 15:
-            return [0, 1]
-        return [1, 0]
+        match past_act.distance:
+            case 15:
+                return [0, 1, 0, 0]
+            case 13:
+                return [0, 0, 1, 0]
+            case 12:
+                return [0, 0, 0, 1]
+            case 11:
+                return [0, 0, 0, 1]
+            case _:
+                return [1, 0, 0, 0]
 
     for act in choices:
         if act == refine and not past_act.refine_limit():
@@ -128,43 +150,44 @@ def simulate(past_act):
 simulate(start := actions())
 
 with open("seasonite cache.py", "w", encoding="utf-8") as f:
-    f.write("\n".join(map(str, state_cache.items())))
+    f.write("cache = {")
+    f.write("\n".join(map(lambda x: f"    {x[0]}: {x[1]},", state_cache.items())))
+    f.write("}")
     f.close()
 
-print(f"\nKnock Hard: {win_chance(start.knock_hard)}, ",
-      f"Refine: {win_chance(start.refine)}, ",
-      f"Add Stabiliser: {win_chance(start.stabilise)}")
+auto_best = int(input("\n".join((
+    "\nWhich outcome to automatically choose to optimize for?",
+    "    1 Final Super Epic",
+    "    2 Top-Grade Super Epic",
+    "    3 High-Grade Epic",
+    "    4 None\n"))))
 
-auto_best = bool(input("Automatically take the best option? (y/n)\n").lower() == "y")
-
-if auto_best:
-    choice = start.best_choice()[0]
-    print(f"\nBest Choice: {range_to_act_name[choice]}\n")
-else:
-    choice = choices[int(input(
-        "Which choice from knock hard, refine, or add stabiliser? (1, 2, 3)\n")) - 1]
-    print(f"Choice: {range_to_act_name[choice]}\n")
+if auto_best not in range(1, 4):
+    auto_best = None
 
 while True:
+    print(f"\n{'Knock Hard':<14}: {win_chance(start.knock_hard):<19}",
+      f"{'Refine':<14}: {win_chance(start.refine):<19}",
+      f"{'Add Stabiliser':<14}: {win_chance(start.stabilise):<19}",
+      sep = "\n")
+
+    if auto_best:
+        choice = start.best_choice()[auto_best]
+        print(f"\nBest Choice: {range_to_act_name[choice]}")
+    else:
+        choice = choices[int(input("\n".join((
+            "\nWhich choice?",
+            "    1 Knock Hard",
+            "    2 Refine",
+            "    3 Add Stabiliser\n")))) - 1]
+        print(f"\nChoice: {range_to_act_name[choice]}")
+
     if (dist := int(input(
         f"How far did you move? (from {choice[0]} to {choice[-1]})\n"))) not in choice:
-        print("not possible")
+        print("Not possible.")
         continue
 
     start = start.act_to_children[choice][dist + act_to_offset[choice]]
     if start is None:
         print("Done :3")
         start = actions()
-
-    print(f"\nKnock Hard: {win_chance(start.knock_hard)}, ",
-          f"Refine: {win_chance(start.refine)}, ",
-          f"Add Stabiliser: {win_chance(start.stabilise)}\n",
-          f"Distance: {start.distance}, Steps = {start.acts}", sep="")
-
-    if auto_best:
-        choice = start.best_choice()[0]
-        print(f"Best Choice: {range_to_act_name[choice]}\n")
-    else:
-        choice = choices[int(input(
-            "Which choice from knock hard, refine, or add stabiliser? (1, 2, 3)\n")) - 1]
-        print(f"Choice: {range_to_act_name[choice]}\n")
