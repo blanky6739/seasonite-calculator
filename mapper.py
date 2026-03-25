@@ -161,53 +161,8 @@ def simulate(past_act):
 
 simulate(start := actions())
 
-with open("seasonite cache.py", "w", encoding="utf-8") as f:
+with open("seasonite.py", "w", encoding="utf-8") as f:
     f.write("cache = {\n")
     f.write("\n".join(map(lambda x: f"    {x[0]}: {x[1]},", state_cache.items())))
     f.write("\n}\n")
     f.close()
-
-auto_best = int(input("\n".join((
-    "\nWhich outcome to automatically choose to optimize for?",
-    "    1 Final Super Epic",
-    "    2 Top-Grade Super Epic",
-    "    3 High-Grade Epic",
-    "    4 None\n"))))
-
-if auto_best not in range(1, 4):
-    auto_best = None
-
-while True:
-    print(f"\n{'Action':<14}:",
-            f"{'Final Super Epic':<19}",
-            f"{'Both Super Epics':<19}",
-            f"{'Epic or Super Epic':<19}",
-        f"\n{'Knock Hard':<14}:",
-            " ".join(f"{win_chance(start.knock_hard, x):<19}" for x in range(1, 4)),
-        f"\n{'Refine':<14}:",
-            " ".join(f"{win_chance(start.refine, x):<19}" for x in range(1, 4)),
-        f"\n{'Add Stabiliser':<14}:",
-            " ".join(f"{win_chance(start.stabilise, x):<19}" for x in range(1, 4)))
-    
-    print(f"Steps: {start.acts}, Distance: {start.distance}")
-
-    if auto_best:
-        choice = start.best_choice()[0]
-        print(f"\nBest Choice: {range_to_act_name[choice]}")
-    else:
-        choice = choices[int(input("\n".join((
-            "\nWhich choice?",
-            "    1 Knock Hard",
-            "    2 Refine",
-            "    3 Add Stabiliser\n")))) - 1]
-        print(f"\nChoice: {range_to_act_name[choice]}")
-
-    if (dist := int(input(
-        f"How far did you move? (from {choice[0]} to {choice[-1]})\n"))) not in choice:
-        print("Not possible.")
-        continue
-
-    start = start.act_to_children[choice][dist + act_to_offset[choice]]
-    if start is None:
-        print("Done :3")
-        start = actions()
