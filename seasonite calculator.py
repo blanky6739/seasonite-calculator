@@ -91,18 +91,25 @@ def div(a, b):
     return 0 if b == 0 else a/b
 
 def win_chance(wins, outcome = "high super epic"):
-    if isinstance(outcome, str):
-        match outcome:
-            case "high super epic":
-                outcome = 1
-            case "top super epic":
-                outcome = 2
-            case "epic":
-                outcome = 3
-            case _:
-                return 0
+    endings = sum(wins)
+    if not endings:
+        return 0
 
-    return 0 if not sum(wins) else wins[outcome]/sum(wins)
+    if isinstance(outcome, str):
+        try:
+            outcome = ("high super epic", "top super epic", "epic").index(outcome) + 1
+        except Exception:
+            return 0
+
+    match outcome:
+        case 1:
+            return wins[outcome]/sum(wins)
+        case 2:
+            return (wins[outcome] + wins[1])/sum(wins)
+        case 3:
+            return (wins[outcome] + wins[1])/sum(wins)
+        case _:
+            return 0
 
 def simulate(past_act):
     state_key = (past_act.acts, past_act.distance, past_act.refines, past_act.stabilises)
@@ -171,13 +178,21 @@ if auto_best not in range(1, 4):
     auto_best = None
 
 while True:
-    print(f"\n{'Knock Hard':<14}: {win_chance(start.knock_hard):<19}",
-      f"{'Refine':<14}: {win_chance(start.refine):<19}",
-      f"{'Add Stabiliser':<14}: {win_chance(start.stabilise):<19}",
-      sep = "\n")
+    print(f"\n{'Action':<14}:",
+            f"{'Final Super Epic':<19}",
+            f"{'Both Super Epics':<19}",
+            f"{'Epic or Super Epic':<19}",
+        f"\n{'Knock Hard':<14}:",
+            " ".join(f"{win_chance(start.knock_hard, x):<19}" for x in range(1, 4)),
+        f"\n{'Refine':<14}:",
+            " ".join(f"{win_chance(start.refine, x):<19}" for x in range(1, 4)),
+        f"\n{'Add Stabiliser':<14}:",
+            " ".join(f"{win_chance(start.stabilise, x):<19}" for x in range(1, 4)))
+    
+    print(f"Steps: {start.acts}, Distance: {start.distance}")
 
     if auto_best:
-        choice = start.best_choice()[auto_best]
+        choice = start.best_choice()[0]
         print(f"\nBest Choice: {range_to_act_name[choice]}")
     else:
         choice = choices[int(input("\n".join((
