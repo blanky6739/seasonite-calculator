@@ -127,13 +127,15 @@ def simulate(past_act):
     if not past_act.act_limit():
         match past_act.distance:
             case 15:
-                return [0, 1, 0, 0]
+                return [1, 1, 0, 0]
             case 13:
-                return [0, 0, 1, 0]
+                return [1, 0, 1, 0]
             case 12:
-                return [0, 0, 0, 1]
+                return [1, 0, 0, 1]
             case 11:
-                return [0, 0, 0, 1]
+                return [1, 0, 0, 1]
+            case 10:
+                return [1, 0, 0, 1]
             case _:
                 return [1, 0, 0, 0]
 
