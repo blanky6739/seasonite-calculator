@@ -163,7 +163,7 @@ def simulate(past_act):
 
 simulate(start := actions())
 
-with open("seasonite.py", "w", encoding="utf-8") as f:
+with open("map.py", "w", encoding="utf-8") as f:
     f.write("cache = {\n")
     f.write("\n".join(map(lambda x: f"    {x[0]}: {x[1]},", state_cache.items())))
     f.write("\n}\n")
