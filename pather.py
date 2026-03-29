@@ -1,8 +1,7 @@
 from map import *
 
 def win_chance(wins, outcome = "high super epic"):
-    endings = sum(wins)
-    if not endings:
+    if wins[0] == 0:
         return 0
 
     if isinstance(outcome, str):
@@ -11,15 +10,7 @@ def win_chance(wins, outcome = "high super epic"):
         except Exception:
             return 0
 
-    match outcome:
-        case 1:
-            return wins[outcome]/sum(wins)
-        case 2:
-            return (wins[outcome] + wins[1])/sum(wins)
-        case 3:
-            return (wins[outcome] + wins[1])/sum(wins)
-        case _:
-            return 0
+    return wins[outcome] / wins[0]
 
 knock_hard = range(3, 7) # 6+1
 refine = range(-3, 3) # 2+1
@@ -54,7 +45,7 @@ if auto_best not in range(1, 4):
 curr_state = (0, 0, 0, 0)
 
 while True:
-    print( "\n", "-" * 83,
+    print("\n", "-" * 83,
         f"\n| {'Action':<14} |",
         f"{'Final Super Epic':<19} |",
         f"{'Both Super Epics':<19} |",

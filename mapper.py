@@ -91,8 +91,7 @@ def div(a, b):
     return 0 if b == 0 else a/b
 
 def win_chance(wins, outcome = "high super epic"):
-    endings = sum(wins)
-    if not endings:
+    if wins[0] == 0:
         return 0
 
     if isinstance(outcome, str):
@@ -101,15 +100,7 @@ def win_chance(wins, outcome = "high super epic"):
         except Exception:
             return 0
 
-    match outcome:
-        case 1:
-            return wins[outcome]/sum(wins)
-        case 2:
-            return (wins[outcome] + wins[1])/sum(wins)
-        case 3:
-            return (wins[outcome] + wins[1])/sum(wins)
-        case _:
-            return 0
+    return wins[outcome] / wins[0]
 
 def simulate(past_act):
     state_key = (past_act.acts, past_act.distance, past_act.refines, past_act.stabilises)
@@ -127,7 +118,7 @@ def simulate(past_act):
     if not past_act.act_limit():
         match past_act.distance:
             case 15:
-                return [1, 1, 0, 0]
+                return [1, 1, 1, 1]
             case 13:
                 return [1, 0, 1, 0]
             case 12:
