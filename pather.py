@@ -1,4 +1,4 @@
-from map import *
+from map import cache
 
 def win_chance(wins, outcome = "high super epic"):
     if isinstance(outcome, str):
