@@ -1,16 +1,13 @@
 from map import *
 
 def win_chance(wins, outcome = "high super epic"):
-    if wins[0] == 0:
-        return 0
-
     if isinstance(outcome, str):
         try:
-            outcome = ("high super epic", "top super epic", "epic").index(outcome) + 1
+            outcome = ("high super epic", "top super epic", "epic").index(outcome)
         except Exception:
             return 0
 
-    return wins[outcome] / wins[0]
+    return wins[outcome]
 
 knock_hard = range(3, 7) # 6+1
 refine = range(-3, 3) # 2+1
@@ -45,25 +42,25 @@ if auto_best not in range(1, 4):
 curr_state = (0, 0, 0, 0)
 
 while True:
-    print("\n", "-" * 83,
+    print("\n", "-" * 86,
         f"\n| {'Action':<14} |",
-        f"{'Final Super Epic':<19} |",
-        f"{'Both Super Epics':<19} |",
-        f"{'Epic or Super Epic':<19}",
-        " |\n", "-" * 83,
+        f"{'Final Super Epic':<20} |",
+        f"{'Both Super Epics':<20} |",
+        f"{'Epic or Super Epic':<20}",
+        " |\n", "-" * 86,
         f"\n| {'Knock Hard':<14} |",
-            " | ".join(f"{win_chance(cache[curr_state][0], x):<19}" for x in range(1, 4)),
-        # " |\n", "-" * 83,
+            " | ".join(f"{float(win_chance(cache[curr_state][0], x) * 100):<19}%" for x in range(3)),
+        # " |\n", "-" * 86,
         f" |\n| {'Refine':<14} |",
-            " | ".join(f"{win_chance(cache[curr_state][1], x):<19}" for x in range(1, 4)),
-        # " |\n", "-" * 83,
+            " | ".join(f"{float(win_chance(cache[curr_state][1], x) * 100):<19}%" for x in range(3)),
+        # " |\n", "-" * 86,
         f" |\n| {'Add Stabiliser':<14} |",
-            " | ".join(f"{win_chance(cache[curr_state][2], x):<19}" for x in range(1, 4)),
-        " |\n", "-" * 83, 
+            " | ".join(f"{float(win_chance(cache[curr_state][2], x) * 100):<19}%" for x in range(3)),
+        " |\n", "-" * 86, 
         f"\n| {'Best Choice':<14} |",
-            " | ".join(f"{range_to_act_name[max(zip(choices, (win_chance(cache[curr_state][y], x) for y in range(3))), key=lambda z: z[1])[0]]:<19}" for x in range(1, 4)),
+            " | ".join(f"{range_to_act_name[max(zip(choices, (float(win_chance(cache[curr_state][y], x) * 100) for y in range(3))), key=lambda z: z[1])[0]]:<19}%" for x in range(3)),
             # genuinely horrible code but it was fun to work it out
-        " |\n", "-" * 83)
+        " |\n", "-" * 86)
 
     print(f"Steps: {curr_state[0]}, Distance: {curr_state[1]}")
 
