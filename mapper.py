@@ -1,3 +1,5 @@
+from fractions import Fraction
+
 knock_hard = range(3, 7) # 6+1
 refine = range(-3, 3) # 2+1
 stabilise = range(5) # 4+1
@@ -36,9 +38,9 @@ class actions:
                 self.stabilises = max(self.stabilises, self.acts - 5)
 
 
-        self.knock_hard = [0, 0, 0, 0]
-        self.refine = [0, 0, 0, 0]
-        self.stabilise = [0, 0, 0, 0]
+        self.knock_hard = [0, 0, 0]
+        self.refine = [0, 0, 0]
+        self.stabilise = [0, 0, 0]
 
         self.knock_hard_children = [None] * 4
         self.refine_children = [None] * 6
@@ -67,12 +69,11 @@ class actions:
     def add_child(self, child, distance):
         self.act_to_children[child.act][distance + act_to_offset[child.act]] = child
 
-    def add_wins(self, winner, wins):
-        wins_list = self.act_to_wins[winner.act]
+    def add_wins(self, next_act, wins):
+        wins_list = self.act_to_wins[next_act]
         wins_list[0] += wins[0]
         wins_list[1] += wins[1]
         wins_list[2] += wins[2]
-        wins_list[3] += wins[3]
 
     def best_choice(self, outcome: str = "high super epic"):
         win_percentages = [win_chance(act, outcome) for act in
@@ -91,16 +92,13 @@ def div(a, b):
     return 0 if b == 0 else a/b
 
 def win_chance(wins, outcome = "high super epic"):
-    if wins[0] == 0:
-        return 0
-
     if isinstance(outcome, str):
         try:
-            outcome = ("high super epic", "top super epic", "epic").index(outcome) + 1
+            outcome = ("high super epic", "top super epic", "epic").index(outcome)
         except Exception:
             return 0
 
-    return wins[outcome] / wins[0]
+    return wins[outcome]
 
 def simulate(past_act):
     state_key = (past_act.acts, past_act.distance, past_act.refines, past_act.stabilises)
@@ -113,22 +111,22 @@ def simulate(past_act):
         return past_act.act_to_wins[past_act.best_choice()[0]]
 
     if not past_act.distance_limit():
-        return [1, 0, 0, 0]
+        return [Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)]
 
     if not past_act.act_limit():
         match past_act.distance:
             case 15:
-                return [1, 1, 1, 1]
+                return [Fraction(1, 1), Fraction(1, 1), Fraction(1, 1)]
             case 13:
-                return [1, 0, 1, 0]
+                return [Fraction(0, 1), Fraction(1, 1), Fraction(0, 1)]
             case 12:
-                return [1, 0, 0, 1]
+                return [Fraction(0, 1), Fraction(0, 1), Fraction(1, 1)]
             case 11:
-                return [1, 0, 0, 1]
+                return [Fraction(0, 1), Fraction(0, 1), Fraction(1, 1)]
             case 10:
-                return [1, 0, 0, 1]
+                return [Fraction(0, 1), Fraction(0, 1), Fraction(1, 1)]
             case _:
-                return [1, 0, 0, 0]
+                return [Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)]
 
     for act in choices:
         if act == refine and not past_act.refine_limit():
@@ -136,15 +134,17 @@ def simulate(past_act):
         if act == stabilise and not past_act.stabilise_limit():
             continue
 
+        all_wins = [0] * len(act)
+
         for distance in act:
             new_act = actions(past_act, act, distance)
 
             if new_act.act_limit():
                 past_act.add_child(new_act, distance)
 
-            wins = simulate(new_act)
+            all_wins[distance + act_to_offset[act]] = simulate(new_act)
 
-            past_act.add_wins(new_act, wins)
+        past_act.add_wins(act, tuple(sum(a[x] * Fraction(1, len(act)) for a in all_wins) for x in range(3)))
 
     cached_wins = (tuple(past_act.knock_hard), tuple(past_act.refine), tuple(past_act.stabilise))
     state_cache[state_key] = cached_wins
@@ -155,6 +155,7 @@ def simulate(past_act):
 simulate(start := actions())
 
 with open("map.py", "w", encoding="utf-8") as f:
+    f.write("from fractions import Fraction\n\n")
     f.write("cache = {\n")
     f.write("\n".join(map(lambda x: f"    {x[0]}: {x[1]},", state_cache.items())))
     f.write("\n}\n")
