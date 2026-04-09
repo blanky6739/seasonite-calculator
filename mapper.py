@@ -63,11 +63,11 @@ class actions:
         return max(zip(choices, win_percentages), key=lambda x: x[1])
 
     def __str__(self):
-        return f"past acts: {self.acts}, distance: {self.distance}"
+        return f"past acts: {self.acts}, distance: {self.distance}, refines: {self.refines}, stabilises: {self.stabilises}"
 
     def __repr__(self):
-        return f"past acts: {self.acts}, distance: {self.distance}\n" + \
-               f"knock_hard: {self.knock_hard}, refine: {self.refine}, stabilise: {self.stabilise}"
+        return str(self) + \
+               f"\nknock_hard: {self.knock_hard}, refine: {self.refine}, stabilise: {self.stabilise}"
 
 def win_chance(wins, outcome = "high super epic"):
     if isinstance(outcome, str):
