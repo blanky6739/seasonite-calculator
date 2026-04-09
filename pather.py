@@ -1,4 +1,6 @@
-from map import cache
+from map_0 import cache as cache_0
+from map_1 import cache as cache_1
+from map_2 import cache as cache_2
 
 def win_chance(wins, outcome = "high super epic"):
     if isinstance(outcome, str):
@@ -38,6 +40,8 @@ auto_best = int(input("\n".join((
 
 if auto_best not in range(1, 4):
     auto_best = None
+
+cache = eval("cache_" + auto_best)
 
 curr_state = (0, 0, 0, 0)
 

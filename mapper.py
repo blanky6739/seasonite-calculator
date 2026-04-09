@@ -6,7 +6,6 @@ stabilise = range(5) # 4+1
 choices = (knock_hard, refine, stabilise)
 
 # Cache to avoid recomputing the same game states
-state_cache = {}
 
 act_to_offset = {knock_hard: -3,
                  refine: 3,
@@ -78,7 +77,7 @@ def win_chance(wins, outcome = "high super epic"):
 
     return wins[outcome]
 
-def simulate(past_act):
+def simulate(past_act, focus = 0):
     state_key = (past_act.acts, past_act.distance, past_act.refines, past_act.stabilises)
 
     if state_key in state_cache:
@@ -86,7 +85,7 @@ def simulate(past_act):
         past_act.knock_hard[:] = cached_wins[0]
         past_act.refine[:] = cached_wins[1]
         past_act.stabilise[:] = cached_wins[2]
-        return past_act.act_to_wins[past_act.best_choice()[0]]
+        return past_act.act_to_wins[past_act.best_choice(focus)[0]]
 
     if not past_act.distance_limit():
         return (0, 0, 0)
@@ -109,19 +108,21 @@ def simulate(past_act):
             continue
 
         for distance in act:
-            past_act.add_wins(act, tuple(x * Fraction(1, len(act)) for x in simulate(actions(past_act, act, distance))))
+            past_act.add_wins(act, tuple(x * Fraction(1, len(act)) for x in simulate(actions(past_act, act, distance), focus)))
 
     cached_wins = (tuple(past_act.knock_hard), tuple(past_act.refine), tuple(past_act.stabilise))
     state_cache[state_key] = cached_wins
 
-    return past_act.act_to_wins[past_act.best_choice()[0]]
+    return past_act.act_to_wins[past_act.best_choice(focus)[0]]
 
 
-simulate(start := actions())
+for foci in range(3):
+    state_cache = {}
+    simulate(start := actions(), foci)
 
-with open("map.py", "w", encoding="utf-8") as f:
-    f.write("from fractions import Fraction\n\n")
-    f.write("cache = {\n")
-    f.write("\n".join(map(lambda x: f"    {x[0]}: {x[1]},", state_cache.items())))
-    f.write("\n}\n")
-    f.close()
+    with open(f"map_{foci}.py", "w", encoding="utf-8") as f:
+        f.write("from fractions import Fraction\n\n")
+        f.write("cache = {\n")
+        f.write("\n".join(map(lambda x: f"    {x[0]}: {x[1]},", state_cache.items())))
+        f.write("\n}\n")
+        f.close()
