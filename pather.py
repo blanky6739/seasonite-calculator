@@ -48,21 +48,22 @@ while True:
             f"|\n| {'':<11} |",
             " | ".join(f"{float(x[1] * 100):<19}%" for x in cache[curr_state]),
         "|\n", "-" * 82)
-    print(f"Steps: {curr_state[0]}, Distance: {curr_state[1]}")
 
-    if auto_best:
-        choice = cache[curr_state][auto_best][0]
-        print(f"\nBest Choice: {range_to_act_name[choice]}")
-    else:
+    print("Steps: {}, Distance: {}, Refines Done: {}, Stabilisers Added: {}".format(*curr_state))
+
+    if auto_best is None:
         choice = choices[int(input("\n".join((
             "\nWhich choice?",
             "    1 Knock Hard",
             "    2 Refine",
             "    3 Add Stabiliser\n")))) - 1]
         print(f"\nChoice: {range_to_act_name[choice]}")
+    else:
+        choice = cache[curr_state][auto_best][0]
+        print(f"\nBest Choice: {range_to_act_name[choice]}")
 
     if (dist := int(input(
-        f"How far did you move? (from {min(choice)} to {max(choice)})\n"))) not in choice:
+        f"How far did you move? (from {choice[0]} to {choice[-1]})\n"))) not in choice:
         print("Not possible.")
         continue
 
