@@ -82,25 +82,21 @@ def simulate(past_act):
     state_key = (past_act.acts, past_act.distance, past_act.refines, past_act.stabilises)
 
     if state_key in state_cache:
-        cached_wins = state_cache[state_key]
-        past_act.knock_hard[:] = cached_wins[0]
-        past_act.refine[:] = cached_wins[1]
-        past_act.stabilise[:] = cached_wins[2]
-        return past_act.act_to_wins[past_act.best_choice()[0]]
+        return state_cache[state_key]
 
     if not past_act.distance_limit():
-        return (0, 0, 0)
+        return (("", 0), ("", 0), ("", 0))
 
     if not past_act.act_limit():
         match past_act.distance:
             case 15: # high super epic
-                return (1, 1, 1)
+                return (("", 1), ("", 1), ("", 1))
             case 13: # top super epic
-                return (0, 1, 0)
+                return (("", 0), ("", 1), ("", 0))
             case 12 | 11 | 10: # epics
-                return (0, 0, 1)
+                return (("", 0), ("", 0), ("", 1))
             case _:
-                return (0, 0, 0)
+                return (("", 0), ("", 0), ("", 0))
 
     for act in choices:
         if act == refine and not past_act.refine_limit():
@@ -109,12 +105,12 @@ def simulate(past_act):
             continue
 
         for distance in act:
-            past_act.add_wins(act, tuple(x * Fraction(1, len(act)) for x in simulate(actions(past_act, act, distance))))
+            past_act.add_wins(act, tuple(x[1] * Fraction(1, len(act)) for x in simulate(actions(past_act, act, distance))))
 
-    cached_wins = (tuple(past_act.knock_hard), tuple(past_act.refine), tuple(past_act.stabilise))
-    state_cache[state_key] = cached_wins
+    best_choices = tuple(past_act.best_choice(x) for x in range(3))
+    state_cache[state_key] = best_choices
 
-    return past_act.act_to_wins[past_act.best_choice()[0]]
+    return best_choices
 
 
 simulate(start := actions())
