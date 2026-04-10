@@ -34,6 +34,12 @@ def next_state(state, distance, act = "Knock Hard"):
                 max(state[3] + (act == "Add Stabilizer"), state[0] - 4) if state[0] > 4 else state[3] + (act == "Add Stabilizer"))
 
 
+if 'y' in (input_state := input("Input a state? (y/n)\n").lower()):
+    curr_state = eval(input_state)
+else:
+    curr_state = (0, 0, 0, 0)
+
+
 auto_best = int(input("\n".join((
     "\nWhich outcome to automatically choose to optimize for?",
     "    1 Final Super Epic",
@@ -45,8 +51,6 @@ if auto_best in range(3):
     cache = cache_num[auto_best] # focus will remain on this until restart
 else:
     auto_best = None
-
-curr_state = (0, 0, 0, 0)
 
 while True:
     print("\n", "-" * 86,
@@ -92,4 +96,7 @@ while True:
 
     if curr_state[0] == 8 or curr_state[1] > 15:
         print("\nDone :3")
-        curr_state = (0, 0, 0, 0)
+        if 'y' in (input_state := input("Input a state? (y/n)\n").lower()):
+            curr_state = eval(input_state)
+        else:
+            curr_state = (0, 0, 0, 0)
