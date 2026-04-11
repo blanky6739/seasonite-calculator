@@ -55,11 +55,12 @@ class actions:
         wins_list[1] += wins[1]
         wins_list[2] += wins[2]
 
-    def best_choice(self, outcome = "high super epic"):
-        win_percentages = [win_chance(act, outcome) for act in
-                           (self.knock_hard, self.refine, self.stabilise)]
+    def best_choice(self, outcome:int = 0):
+        win_percentages = (act[outcome] for act in
+                           (self.knock_hard, self.refine, self.stabilise))
 
         return max(zip(choices, win_percentages), key=lambda x: x[1])
+        # this biases primacy in choices, which in turn affects secondary chances, but at least primary focus is correct
 
     def __str__(self):
         return f"past acts: {self.acts}, distance: {self.distance}"
@@ -67,15 +68,6 @@ class actions:
     def __repr__(self):
         return f"past acts: {self.acts}, distance: {self.distance}\n" + \
                f"knock_hard: {self.knock_hard}, refine: {self.refine}, stabilise: {self.stabilise}"
-
-def win_chance(wins, outcome = "high super epic"):
-    if isinstance(outcome, str):
-        try:
-            outcome = ("high super epic", "top super epic", "epic").index(outcome)
-        except Exception:
-            return 0
-
-    return wins[outcome]
 
 def simulate(past_act, focus = 0):
     state_key = (past_act.acts, past_act.distance, past_act.refines, past_act.stabilises)
@@ -107,7 +99,7 @@ def simulate(past_act, focus = 0):
         if act == stabilise and not past_act.stabilise_limit():
             continue
 
-        # i think it prevents negatives by rerolling, so the length needs to be changed
+        # i think the game prevents negatives by rerolling, so the length needs to be changed
         if past_act.distance >= 3 or past_act.refines >= 3 or act != refine: # if there is no chance of going below 0
             for distance in act:
                 past_act.add_wins(act, tuple(x * Fraction(1, len(act)) for x in simulate(actions(past_act, act, distance), focus)))
