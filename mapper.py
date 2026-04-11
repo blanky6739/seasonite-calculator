@@ -60,7 +60,8 @@ class actions:
                            (self.knock_hard, self.refine, self.stabilise))
 
         return max(zip(choices, win_percentages), key=lambda x: x[1])
-        # this biases primacy in choices, which in turn affects secondary chances, but at least primary focus is correct
+        # this biases primacy in choices, which in turn affects secondary chances
+        # however this is never shown becuase it routes only the best moves so its fine
 
     def __str__(self):
         return f"past acts: {self.acts}, distance: {self.distance}"
