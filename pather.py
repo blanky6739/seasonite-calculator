@@ -22,7 +22,7 @@ range_to_act_name = {knock_hard: "Knock Hard",
 
 cache_num = [cache_0, cache_1, cache_2]
 
-def best_choice(state, outcome: str = "high super epic"):
+def best_choice(state, outcome = "high super epic"):
     win_percentages = [win_chance(act, outcome) for act in
                        (cache[state][0], cache[state][1], cache[state][2])]
 
@@ -53,25 +53,25 @@ else:
     auto_best = None
 
 while True:
-    print("\n", "-" * 86,
+    print("\n", "-" * 85,
         f"\n| {'Action':<14} |",
-        f"{'Final Super Epic':<20} |",
-        f"{'Both Super Epics':<20} |",
-        f"{'Epic or Super Epic':<20}",
-        " |\n", "-" * 86,
+        f"{'Final Super Epic':^20} |",
+        f"{'Both Super Epics':^20} |",
+        f"{'Epic or Super Epic':^20} |",
+        "\n", "-" * 85,
         f"\n| {'Knock Hard':<14} |",
             " | ".join(f"{float(win_chance(cache_num[x][curr_state][0], x) * 100):<19}%" for x in range(3)),
-        # " |\n", "-" * 86,
-        f" |\n| {'Refine':<14} |",
+        # " |\n", "-" * 85,
+        f"|\n| {'Refine':<14} |",
             " | ".join(f"{float(win_chance(cache_num[x][curr_state][1], x) * 100):<19}%" for x in range(3)),
-        # " |\n", "-" * 86,
-        f" |\n| {'Add Stabiliser':<14} |",
+        # " |\n", "-" * 85,
+        f"|\n| {'Add Stabiliser':<14} |",
             " | ".join(f"{float(win_chance(cache_num[x][curr_state][2], x) * 100):<19}%" for x in range(3)),
-        " |\n", "-" * 86, 
+        "|\n", "-" * 85, 
         f"\n| {'Best Choice':<14} |",
-            " | ".join(f"{range_to_act_name[max(zip(choices, (float(win_chance(cache_num[x][curr_state][y], x) * 100) for y in range(3))), key=lambda z: z[1])[0]]:<20}" for x in range(3)),
+            " | ".join(f"{range_to_act_name[max(zip(choices, (win_chance(cache_num[x][curr_state][y], x) for y in range(3))), key=lambda z: z[1])[0]]:^20}" for x in range(3)),
             # genuinely horrible code but it was fun to work it out
-        " |\n", "-" * 86)
+        "|\n", "-" * 85)
 
     print("Steps: {}, Distance: {}, Refines Done: {}, Stabilisers Added: {}".format(*curr_state))
 
@@ -83,7 +83,7 @@ while True:
             "    3 Add Stabiliser\n")))) - 1]
         print(f"\nChoice: {range_to_act_name[choice]}")
     else:
-        choice = best_choice(curr_state)
+        choice = best_choice(curr_state, auto_best)
         print(f"\nBest Choice: {range_to_act_name[choice]}")
         
 
