@@ -20,7 +20,7 @@ class actions:
             self.stabilises = 0
         else:
             self.acts = parent.acts + 1
-            self.distance = 0 if (distance:=parent.distance + distance_added) < 0 else distance
+            self.distance = parent.distance + distance_added
             self.refines = parent.refines + (act_added == refine)
             self.stabilises = parent.stabilises + (act_added == stabilise)
 
@@ -107,8 +107,18 @@ def simulate(past_act, focus = 0):
         if act == stabilise and not past_act.stabilise_limit():
             continue
 
-        for distance in act:
-            past_act.add_wins(act, tuple(x * Fraction(1, len(act)) for x in simulate(actions(past_act, act, distance), focus)))
+        # i think it prevents negatives by rerolling, so the length needs to be changed
+        if past_act.distance >= 3 or past_act.refines >= 3 or act != refine: # if there is no chance of going below 0
+            for distance in act:
+                past_act.add_wins(act, tuple(x * Fraction(1, len(act)) for x in simulate(actions(past_act, act, distance), focus)))
+        else: # if it might go below 0
+            for distance in act:
+                if distance + past_act.distance < 0:
+                    continue
+                # 2 -> 1, 1 -> 2, 0 -> 3 zeroes = 3-dist
+                # 2 -> 5, 1 -> 4, 0 -> 3 denominator = 6-(3-dist) = 3+dist
+                nonzeroes = 3 + past_act.distance
+                past_act.add_wins(act, tuple(x * Fraction(1, nonzeroes) for x in simulate(actions(past_act, act, distance), focus)))
 
     cached_wins = (tuple(past_act.knock_hard), tuple(past_act.refine), tuple(past_act.stabilise))
     state_cache[state_key] = cached_wins
