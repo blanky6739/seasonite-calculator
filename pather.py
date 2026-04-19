@@ -2,9 +2,9 @@ from map_0 import cache as cache_0
 from map_1 import cache as cache_1
 from map_2 import cache as cache_2
 
-knock_hard = range(3, 7) # 6+1
-refine = range(-3, 3) # 2+1
-stabilise = range(5) # 4+1
+knock_hard = range(3, 7)  # 6+1
+refine = range(-3, 3)  # 2+1
+stabilise = range(5)  # 4+1
 choices = (knock_hard, refine, stabilise)
 
 range_to_act_name = {knock_hard: "Knock Hard",
@@ -13,9 +13,10 @@ range_to_act_name = {knock_hard: "Knock Hard",
 
 cache_num = [cache_0, cache_1, cache_2]
 
-def best_choice(state, outcome:int = 0):
+
+def best_choice(state, outcome: int = 0):
     win_percentages = tuple(zip(choices, (act[outcome] for act in
-                       (cache[state][0], cache[state][1], cache[state][2]))))
+                                          (cache[state][0], cache[state][1], cache[state][2]))))
 
     maxima = []
     highest = max(tuple(win_percentages), key=lambda x: x[1])[1]
@@ -26,10 +27,12 @@ def best_choice(state, outcome:int = 0):
 
     return maxima
 
-def next_state(state, distance, act = "Knock Hard"):
+
+def next_state(state, distance, act="Knock Hard"):
     return (state[0] + 1, state[1] + distance,
-                max(state[2] + (act == "Refine"), state[0] - 4) if state[0] > 4 else state[2] + (act == "Refine"),
-                max(state[3] + (act == "Add Stabilizer"), state[0] - 4) if state[0] > 4 else state[3] + (act == "Add Stabilizer"))
+            max(state[2] + (act == "Refine"), state[0] -
+                4) if state[0] > 4 else state[2] + (act == "Refine"),
+            max(state[3] + (act == "Add Stabilizer"), state[0] - 4) if state[0] > 4 else state[3] + (act == "Add Stabilizer"))
 
 
 while True:
@@ -37,7 +40,7 @@ while True:
         curr_state = (0, 0, 0, 0)
     else:
         curr_state = eval(input_state)
-    
+
     auto_best = int(input("\n".join((
         "\nWhich outcome to automatically choose to optimize for?",
         "    1 Final Super Epic",
@@ -46,33 +49,38 @@ while True:
         "    4 None\n")))) - 1
 
     if auto_best in range(3):
-        cache = cache_num[auto_best] # focus will remain on this until restart
+        cache = cache_num[auto_best]  # focus will remain on this until restart
     else:
         auto_best = None
 
     while curr_state[0] < 8 and curr_state[1] <= 15:
         print("\n", "-" * 85,
-            f"\n| {'Action':<15} |",
-            f"{'Final Super Epic':^20} |",
-            f"{'Both Super Epics':^20} |",
-            f"{'Epic or Super Epic':^20} |",
-            "\n", "-" * 85,
-            f"\n| {'Knock Hard':<15} |",
-                " | ".join(f"{float(cache_num[x][curr_state][0][x] * 100):<19}%" for x in range(3)),
-            # " |\n", "-" * 85,
-            f"|\n| {'Refine':<15} |",
-                " | ".join(f"{float(cache_num[x][curr_state][1][x] * 100):<19}%" for x in range(3)),
-            # " |\n", "-" * 85,
-            f"|\n| {'Add Stabiliser':<15} |",
-                " | ".join(f"{float(cache_num[x][curr_state][2][x] * 100):<19}%" for x in range(3)),
-            "|\n", "-" * 85, 
-            f"\n| {'1st Best Choice':<15} |",
-                " | ".join(f"{range_to_act_name[max(zip(choices, (cache_num[x][curr_state][y][x] for y in range(3))), key=lambda z: z[1])[0]]:^20}" for x in range(3)),
-                # genuinely horrible code but it was fun to work it out
-                # biases primacy but whatever
-            "|\n", "-" * 85)
+              f"\n| {'Action':<15} |",
+              f"{'Final Super Epic':^20} |",
+              f"{'Both Super Epics':^20} |",
+              f"{'Epic or Super Epic':^20} |",
+              "\n", "-" * 85,
+              f"\n| {'Knock Hard':<15} |",
+              " | ".join(
+                  f"{float(cache_num[x][curr_state][0][x] * 100):<19}%" for x in range(3)),
+              # " |\n", "-" * 85,
+              f"|\n| {'Refine':<15} |",
+              " | ".join(
+                  f"{float(cache_num[x][curr_state][1][x] * 100):<19}%" for x in range(3)),
+              # " |\n", "-" * 85,
+              f"|\n| {'Add Stabiliser':<15} |",
+              " | ".join(
+                  f"{float(cache_num[x][curr_state][2][x] * 100):<19}%" for x in range(3)),
+              "|\n", "-" * 85,
+              f"\n| {'1st Best Choice':<15} |",
+              " | ".join(
+                  f"{range_to_act_name[max(zip(choices, (cache_num[x][curr_state][y][x] for y in range(3))), key=lambda z: z[1])[0]]:^20}" for x in range(3)),
+              # genuinely horrible code but it was fun to work it out
+              # biases primacy but whatever
+              "|\n", "-" * 85)
 
-        print("Steps: {}, Distance: {}, Refines Done: {}, Stabilisers Added: {}".format(*curr_state))
+        print("Steps: {}, Distance: {}, Refines Done: {}, Stabilisers Added: {}".format(
+            *curr_state))
 
         if auto_best is None:
             choice = choices[int(input("\nWhich choice?\n" +
@@ -91,11 +99,11 @@ while True:
         if (curr_state[2] >= 3 and choice == refine) or (curr_state[3] >= 3 and choice == stabilise):
             print("\nNot Possible.")
             continue
-        
+
         print(f"\nChoice: {range_to_act_name[choice]}")
 
         if (dist := int(input(
-            f"How far did you move? (from {choice[0]} to {choice[-1]})\n"))) not in choice:
+                f"How far did you move? (from {choice[0]} to {choice[-1]})\n"))) not in choice:
             print("\nNot possible.")
             continue
 
