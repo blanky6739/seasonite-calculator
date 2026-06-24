@@ -1,32 +1,10 @@
 from fractions import Fraction
-
-
-class Act():
-    def __init__(self, name, outcomes):
-        self.name = name
-        self.outcomes = outcomes
-        self.offset = -min(outcomes)
-
-    def __str__(self):
-        return self.name
-
-    def __len__(self):
-        return len(self.outcomes)
-
-
-class Actions():
-    knock_hard = Act("Knock Hard", range(3, 7))  # 3 to 6
-    refine = Act("Refine", range(-3, 3))  # -3 to 2
-    stabilise = Act("Add Stabilizer", range(0, 5))  # 0 to 4
-
-    choices = (knock_hard, refine, stabilise)
-
-
-# global vars
-max_acts = 8
-max_distance = 15
-max_refines = 3
-max_stabilises = 3
+from shared import (Actions,
+                    focus_names,
+                    max_distance,
+                    max_acts,
+                    max_refines,
+                    max_stabilises)
 
 
 class Simulation():
@@ -68,6 +46,7 @@ class Simulation():
         return self.distance <= max_distance
 
     def act_limit(self):
+        """returns true if more acts possible"""
         return self.acts < max_acts
 
     def act_to_wins(self, act):
@@ -167,8 +146,6 @@ def simulate(past_act, focus=0):
 
     return past_act.act_to_wins(past_act.best_choice(focus)[0])
 
-
-focus_names = ("Final Super Epic", "Top-Grade Super Epic", "High-Grade Epic")
 
 for foci in range(3):
     state_cache = {}
