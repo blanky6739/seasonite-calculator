@@ -90,6 +90,10 @@ while True:
                   f"{max(zip(Actions.choices, (caches[x][curr_state][y][x] for y in range(3))), key=lambda z: z[1])[0].name:^20}" for x in range(3)),
               # genuinely horrible code but it was fun to work it out
               # biases primacy but whatever
+              # (caches[x][curr_state][y][x] for y in range(3)) gets win % for each focus
+              # zip(Actions.choices, per focus win %) matches the win % for each focus to an act
+              # "{max(act-win %), key=lambda z: z[1])[0].name:^20}" gets the max % for a focus
+              # f"max focus act-win % for x in range(3)) gets the best act for each focus
               table_break)
 
         print("Steps: {}, Distance: {}, Refines Done: {}, Stabilisers Added: {}".format(
