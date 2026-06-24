@@ -28,11 +28,17 @@ def best_choice(state, outcome: int = 0):
     return maxima
 
 
-def next_state(state, distance, act="Knock Hard"):
-    return (state[0] + 1, state[1] + distance,
-            max(state[2] + (act == "Refine"), state[0] -
-                4) if state[0] > 4 else state[2] + (act == "Refine"),
-            max(state[3] + (act == "Add Stabilizer"), state[0] - 4) if state[0] > 4 else state[3] + (act == "Add Stabilizer"))
+def clamp(state, max_acts=8):
+    return (min(state[0], 6 if max_acts == 7 else state[0]), state[1],
+            max(state[2], state[0] - (max_acts - 3)),
+            max(state[3], state[0] - (max_acts - 3)))
+
+
+def next_state(state, distance, act="Knock Hard", max_acts=8):
+    state = (state[0] + 1, state[1] + distance,
+             state[2] + (act == "Refine"),
+             state[3] + (act == "Add Stabilizer"))
+    return clamp(state, max_acts)
 
 
 while True:
@@ -62,19 +68,19 @@ while True:
               "\n", "-" * 85,
               f"\n| {'Knock Hard':<15} |",
               " | ".join(
-                  f"{float(cache_num[x][curr_state][0][x] * 100):<19}%" for x in range(3)),
+                  f"{float(cache_num[x][clamp(curr_state, 7 if x == 1 else 8)][0][x] * 100):<19}%" for x in range(3)),
               # " |\n", "-" * 85,
               f"|\n| {'Refine':<15} |",
               " | ".join(
-                  f"{float(cache_num[x][curr_state][1][x] * 100):<19}%" for x in range(3)),
+                  f"{float(cache_num[x][clamp(curr_state, 7 if x == 1 else 8)][1][x] * 100):<19}%" for x in range(3)),
               # " |\n", "-" * 85,
               f"|\n| {'Add Stabiliser':<15} |",
               " | ".join(
-                  f"{float(cache_num[x][curr_state][2][x] * 100):<19}%" for x in range(3)),
+                  f"{float(cache_num[x][clamp(curr_state, 7 if x == 1 else 8)][2][x] * 100):<19}%" for x in range(3)),
               "|\n", "-" * 85,
               f"\n| {'1st Best Choice':<15} |",
               " | ".join(
-                  f"{range_to_act_name[max(zip(choices, (cache_num[x][curr_state][y][x] for y in range(3))), key=lambda z: z[1])[0]]:^20}" for x in range(3)),
+                  f"{range_to_act_name[max(zip(choices, (cache_num[x][clamp(curr_state, 7 if x == 1 else 8)][y][x] for y in range(3))), key=lambda z: z[1])[0]]:^20}" for x in range(3)),
               # genuinely horrible code but it was fun to work it out
               # biases primacy but whatever
               "|\n", "-" * 85)
